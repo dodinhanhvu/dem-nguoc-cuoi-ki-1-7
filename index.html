@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra cứu Phòng thi - THCS Nguyễn Phú Hường</title>
+    <style>
+        :root { 
+            --primary: #2c3e50; 
+            --accent: #e74c3c; 
+            --blue: #3498db; 
+            --yellow: #ffeb3b;
+            --bg: #f0f2f5; 
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background: var(--bg); 
+            margin: 0; padding: 10px; 
+            display: flex; justify-content: center; 
+        }
+
+        .container { 
+            width: 100%; max-width: 500px; 
+            background: white; padding: 25px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+        }
+
+        /* TIÊU ĐỀ ĐẦU TRANG */
+        .header-title { color: var(--primary); margin-bottom: 20px; }
+        .header-title h2 { margin: 0; font-size: 1.3rem; text-transform: uppercase; }
+        .header-title p { margin: 5px 0 0; font-weight: bold; color: var(--blue); font-size: 0.95rem; }
+
+        /* ĐỒNG HỒ ĐẾM NGƯỢC */
+        .timer-box { 
+            background: linear-gradient(135deg, var(--primary), #4ca1af); 
+            color: white; padding: 15px; 
+            border-radius: 18px; margin-bottom: 20px; 
+        }
+        #timer { 
+            font-size: 2rem; font-weight: 800; 
+            color: var(--yellow); 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3); 
+        }
+
+        /* LỊCH THI CÔNG KHAI */
+        .main-schedule { 
+            width: 100%; border-collapse: collapse; 
+            margin-bottom: 20px; background: #fff; 
+            border-radius: 12px; overflow: hidden; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+        }
+        .main-schedule th { 
+            background: var(--blue); color: white; 
+            padding: 12px; font-size: 0.95rem;
+        }
+        .main-schedule td { 
+            border-bottom: 1px solid #eee; padding: 12px; 
+            font-size: 0.9rem; text-align: left; 
+        }
+        .day-label { font-weight: bold; color: var(--primary); width: 40%; background: #f8f9fa; }
+        .gdcd-highlight { color: var(--accent); font-weight: bold; }
+
+        /* LƯU Ý GIỜ GIẤC */
+        .note-box {
+            background: #fff3cd; color: #856404;
+            padding: 12px; border-radius: 12px;
+            font-size: 0.9rem; font-weight: bold;
+            margin-bottom: 25px; border: 1px solid #ffeeba;
+        }
+
+        /* Ô TÌM KIẾM */
+        input { 
+            width: 90%; padding: 15px; 
+            border: 2px solid #ddd; border-radius: 15px; 
+            font-size: 1.1rem; outline: none; margin-bottom: 20px; 
+        }
+
+        /* KẾT QUẢ TRA CỨU */
+        .card { 
+            background: #fff; padding: 18px; 
+            border-radius: 15px; border-left: 6px solid var(--blue); 
+            margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+            text-align: left; position: relative;
+        }
+        .room-tag { 
+            background: var(--accent); color: white; 
+            padding: 5px 12px; border-radius: 8px; 
+            font-weight: bold; position: absolute; 
+            right: 12px; top: 15px; 
+        }
+
+        /* TÁC GIẢ CUỐI TRANG */
+        .footer {
+            margin-top: 30px; padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 0.8rem; color: #7f8c8d;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-title">
+        <h2>Trường THCS Nguyễn Phú Hường</h2>
+        <p>Lịch thi cuối kì 1 khối 7 năm học 2025-2026</p>
+    </div>
+
+    <div class="timer-box">
+        <div id="timer">00:00:00</div>
+    </div>
+
+    <table class="main-schedule">
+        <thead>
+            <tr><th colspan="2">📅 Lịch Thi Chính Thức</th></tr>
+        </thead>
+        <tbody>
+            <tr><td class="day-label">Thứ 3 (30/12)</td><td>Toán, Lịch sử & Địa lý</td></tr>
+            <tr><td class="day-label">Thứ 2 (05/01)</td><td>Ngữ văn, Tiếng Anh</td></tr>
+            <tr><td class="day-label">Thứ 4 (07/01)</td><td>Khoa học tự nhiên, <span class="gdcd-highlight">GDCD</span></td></tr>
+        </tbody>
+    </table>
+
+    <div class="note-box">
+        ⚠️ Học sinh có mặt tại trường trước 6h45!
+    </div>
+    
+    <input type="text" id="nameInp" placeholder="🔍 Nhập tên bạn để tra cứu SBD,Phòng thi,..." oninput="find()">
+    
+    <div id="res"></div>
+
+    <div class="footer">
+        Tác giả: Anh Vũ 7/6<br>
+        Trường THCS Nguyễn Phú Hường
+    </div>
+</div>
+
+<script>
+    let students = [];
+
+    // Tải dữ liệu data.csv (Dấu Tab)
+    fetch('data.csv').then(res => res.text()).then(text => {
+        const lines = text.trim().split('\n');
+        students = lines.map(line => {
+            const parts = line.split('\t'); 
+            const sbd = parts[1]?.trim();
+            return {
+                sbd: sbd,
+                name: (parts[2]?.trim() + " " + (parts[3]?.trim() || "")).trim(),
+                lop: parts[4]?.trim(),
+                phong: sbd ? Math.ceil(parseInt(sbd)/24).toString().padStart(2, '0') : "01"
+            };
+        }).filter(s => s.sbd && !isNaN(s.sbd));
+    });
+
+    // Đếm ngược
+    const target = new Date("Dec 30, 2025 07:30:00").getTime();
+    setInterval(() => {
+        const dist = target - new Date().getTime();
+        const d = Math.floor(dist / 86400000);
+        const h = Math.floor((dist % 86400000) / 3600000);
+        const m = Math.floor((dist % 3600000) / 60000);
+        const s = Math.floor((dist % 60000) / 1000);
+        document.getElementById("timer").innerHTML = (dist > 0) ? `${d}d ${h}h ${m}m ${s}s` : "Chúc bạn thi tốt!";
+    }, 1000);
+
+    function removeAccents(str) {
+        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function find() {
+        const q = removeAccents(document.getElementById("nameInp").value.trim());
+        const r = document.getElementById("res");
+        if(q.length < 2) { r.innerHTML = ""; return; }
+        
+        const matches = students.filter(s => removeAccents(s.name).includes(q));
+        r.innerHTML = matches.map(s => `
+            <div class="card">
+                <span class="room-tag">P. ${s.phong}</span>
+                <div style="font-size: 1.1rem; font-weight: bold; color: var(--primary);">${s.name}</div>
+                <div style="margin-top:5px; color:#666; font-size:0.9rem">
+                    SBD: <b>${s.sbd}</b> | Lớp: <b>${s.lop}</b>
+                </div>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>
